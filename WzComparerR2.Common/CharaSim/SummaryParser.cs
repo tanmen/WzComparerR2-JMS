@@ -15,7 +15,7 @@ namespace WzComparerR2.CharaSim
             GlobalVariableMapping["comboConAran"] = "aranComboCon";
         }
 
-        public static string GetSkillSummary(string H, int Level, Dictionary<string, string> CommonProps, SummaryParams param, SkillSummaryOptions options = default)
+        public static string GetSkillSummary(string H, int Level, Dictionary<string, string> CommonProps, SummaryParams param, SkillSummaryOptions options = default, List<string> unresolved = null)
         {
             if (H == null) return null;
 
@@ -133,6 +133,12 @@ namespace WzComparerR2.CharaSim
                             continue;
                         }
                     }
+                    // ここに到達 = value/global いずれにも解決しなかったトークン。
+                    // 識別子(len>0)を未解決候補として記録する(色コード等のノイズは呼び出し側でフィルタ)。
+                    if (unresolved != null && len > 0)
+                    {
+                        unresolved.Add(H.Substring(idx + 1, len));
+                    }
                     //匹配#c...#段落
                     if (idx + 1 < H.Length && H[idx + 1] == 'c')
                     {
@@ -241,7 +247,7 @@ namespace WzComparerR2.CharaSim
             return GetSkillSummary(skill, skill.Level, sr, param);
         }
 
-        public static string GetSkillSummary(Skill skill, int level, StringResultSkill sr, SummaryParams param, SkillSummaryOptions options = default, bool doHighlight = false, string skillID = null, Dictionary<string, List<string>> DiffSkillTags = null, Dictionary<string, string> overrideSkillCommon = null)
+        public static string GetSkillSummary(Skill skill, int level, StringResultSkill sr, SummaryParams param, SkillSummaryOptions options = default, bool doHighlight = false, string skillID = null, Dictionary<string, List<string>> DiffSkillTags = null, Dictionary<string, string> overrideSkillCommon = null, List<string> unresolved = null)
         {
             if (skill == null || sr == null)
                 return null;
@@ -287,7 +293,7 @@ namespace WzComparerR2.CharaSim
                     }
                 }
 
-                return GetSkillSummary(h, level, levelCommon, param, options);
+                return GetSkillSummary(h, level, levelCommon, param, options, unresolved);
             }
             else
             {
@@ -325,7 +331,7 @@ namespace WzComparerR2.CharaSim
                     }
                 }
 
-                return GetSkillSummary(h, level, overrideSkillCommon ?? skill.Common, param, options);
+                return GetSkillSummary(h, level, overrideSkillCommon ?? skill.Common, param, options, unresolved);
             }
         }
 
